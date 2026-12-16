@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hiring Pulse helps early-career candidates decide where to apply first.">
+  <title>Hiring Pulse — Decide where to apply first</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#explore" data-nav="explore" aria-label="Hiring Pulse home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>hiring<span>pulse</span></span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <button class="nav-link active" data-nav="explore">Explore</button>
+      <button class="nav-link" data-nav="gaps">Skill gaps</button>
+      <button class="nav-link" data-nav="tracker">Tracker</button>
+      <button class="nav-link" data-nav="profile">My profile</button>
+    </nav>
+    <div class="header-actions">
+      <span class="live-pill"><i></i>Simulated data</span>
+      <button class="icon-button" id="menuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="view active" id="view-explore" data-view="explore">
+      <div class="hero shell">
+        <div>
+          <p class="eyebrow"><span>Independent product concept</span> / Candidate decision support</p>
+          <h1>Know where to<br><em>apply first.</em></h1>
+          <p class="hero-copy">Recent hiring activity meets your actual skill fit—so a shortlist becomes a decision, not another tab left open.</p>
+        </div>
+        <div class="hero-stats" aria-label="Dataset summary">
+          <div><strong>24</strong><span>employers</span></div>
+          <div><strong>245</strong><span>postings</span></div>
+          <div><strong>196</strong><span>open roles</span></div>
+        </div>
+      </div>
+
+      <section class="controls shell" aria-label="Recommendation filters">
+        <div class="control-grid">
+          <label>Role family<select id="roleFilter"><option value="">All engineering roles</option></select></label>
+          <label>City<select id="cityFilter"><option value="">Anywhere in India</option><option>Bengaluru</option><option>Hyderabad</option><option>Pune</option><option>Chennai</option><option>Gurugram</option><option>Noida</option></select></label>
+          <label>Work mode<select id="modeFilter"><option value="">Any mode</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
+          <label>Sort<select id="sortFilter"><option value="priority">Best decision first</option><option value="score">Highest score</option></select></label>
+        </div>
+        <div class="control-actions">
+          <label class="switch"><input id="fresherFilter" type="checkbox"><span></span>Only zero-experience roles</label>
+          <button class="button primary" id="recommendButton">Show where to apply first</button>
+        </div>
+      </section>
+
+      <div class="notice shell hidden" id="offlineNotice" role="status">The API is unavailable. Showing the deterministic offline demo.</div>
+
+      <section class="results shell" aria-labelledby="resultsTitle">
+        <div class="results-heading">
+          <div><p class="eyebrow">Your priority queue</p><h2 id="resultsTitle">Where should you apply first?</h2></div>
+          <p id="resultSummary">Calculating explainable recommendations…</p>
+        </div>
+        <div class="recommendation-strip" id="recommendationStrip" aria-label="Top recommendations"></div>
+        <div class="split-layout">
+          <div class="company-list" id="companyList" aria-label="Ranked employers"></div>
+          <aside class="detail-panel" id="detailPanel" aria-live="polite"></aside>
+        </div>
+      </section>
+    </section>
+
+    <section class="view shell inner-view" id="view-gaps" data-view="gaps">
+      <div class="page-heading">
+        <p class="eyebrow">Scenario planner</p>
+        <h1>What changes when<br><em>you learn a skill?</em></h1>
+        <p>Try a combination without changing your profile. The simulator evaluates the combination once, role by role.</p>
+      </div>
+      <div class="simulator-grid">
+        <section class="surface">
+          <div class="section-label"><span>Choose skills to simulate</span><button class="text-button" id="clearSimulation">Clear</button></div>
+          <div class="skill-cloud" id="simulationSkills"></div>
+          <button class="button primary wide" id="runSimulation">Run skill scenario</button>
+        </section>
+        <section class="surface result-surface" id="simulationResult">
+          <div class="empty-state"><span class="pulse-orbit"></span><h2>Select one or more skills</h2><p>We’ll show exactly which roles become stronger matches.</p></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view shell inner-view" id="view-tracker" data-view="tracker">
+      <div class="page-heading tracker-heading">
+        <div><p class="eyebrow">Application workspace</p><h1>Keep every next step<br><em>in one place.</em></h1></div>
+        <div class="tracker-count"><strong id="trackedCount">0</strong><span>tracked roles</span></div>
+      </div>
+      <div class="stage-tabs" id="stageTabs"></div>
+      <div class="tracker-list" id="trackerList"></div>
+    </section>
+
+    <section class="view shell inner-view" id="view-profile" data-view="profile">
+      <div class="page-heading">
+        <p class="eyebrow">Your matching context</p>
+        <h1>Skills first.<br><em>No résumé required.</em></h1>
+        <p>Hiring Pulse stores this self-reported profile only in this browser.</p>
+      </div>
+      <div class="profile-grid">
+        <section class="surface">
+          <div class="section-label"><span>Your skills</span><span id="skillCount">0 selected</span></div>
+          <div class="skill-cloud" id="profileSkills"></div>
+          <div class="profile-actions"><button class="button secondary" id="resetProfile">Reset sample</button><button class="button primary" id="saveProfile">Save profile</button></div>
+        </section>
+        <aside class="surface profile-summary">
+          <span class="pulse-orbit small"></span>
+          <p class="eyebrow">Current profile</p>
+          <h2 id="profileHeadline">Full-stack starter</h2>
+          <p id="profileDescription">JavaScript, Node.js, SQL, Git, React and AWS.</p>
+          <dl><div><dt>Storage</dt><dd>This browser only</dd></div><div><dt>Résumé parsing</dt><dd>Not used</dd></div><div><dt>Recommendation data</dt><dd>Simulated</dd></div></dl>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell"><span>Hiring Pulse / Product concept</span><span>Simulated data · No InternDoor production connection</span></div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

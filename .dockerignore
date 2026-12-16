@@ -1,0 +1,6 @@
+.git
+.github
+node_modules
+hiring-pulse.db*
+coverage
+*.log

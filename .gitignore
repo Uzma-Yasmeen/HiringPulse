@@ -1,0 +1,6 @@
+node_modules/
+hiring-pulse.db
+hiring-pulse.db-*
+.DS_Store
+coverage/
+*.log

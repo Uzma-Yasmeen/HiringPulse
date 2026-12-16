@@ -1,0 +1,14 @@
+{
+  "name": "hiring-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An independent InternDoor-inspired product concept for prioritising job applications.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
