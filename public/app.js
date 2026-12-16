@@ -77,10 +77,12 @@ async function getSnapshot() {
   return state.snapshot;
 }
 
-async function loadRecommendations() {
+async function loadRecommendations({ scroll = false, silent = false } = {}) {
   const revision = ++state.revision;
-  $("#recommendButton").disabled = true;
-  $("#recommendButton").textContent = "Ranking employers…";
+  if (!silent) {
+    $("#recommendButton").disabled = true;
+    $("#recommendButton").textContent = "Updating recommendations…";
+  }
   let companies;
   try {
     const response = await fetch(`/api/recommendations?${queryString({ sort: $("#sortFilter").value })}`);
@@ -98,8 +100,22 @@ async function loadRecommendations() {
   state.companies = companies;
   if (!companies.some(c => c.id === state.selectedCompanyId)) state.selectedCompanyId = companies[0]?.id || null;
   renderRecommendations();
-  $("#recommendButton").disabled = false;
-  $("#recommendButton").textContent = "Show where to apply first";
+  if (!silent) {
+    $("#recommendButton").disabled = false;
+    $("#recommendButton").textContent = "Show where to apply first";
+  }
+  if (scroll) {
+    $("#resultsTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+    toast("Recommendations updated");
+  }
+}
+
+function showInstantRecommendations() {
+  const data = seed();
+  state.snapshot = data;
+  state.companies = rank(data.companies, data.jobs, state.profile, $("#sortFilter").value);
+  state.selectedCompanyId = state.companies[0]?.id || null;
+  renderRecommendations();
 }
 
 function renderRecommendations() {
@@ -228,12 +244,25 @@ function renderSkillButtons(container, selected, onToggle, disabled = []) {
 
 function renderSimulationSkills() {
   state.simulationSkills = state.simulationSkills.filter(id => !state.profile.skills.includes(id));
-  renderSkillButtons($("#simulationSkills"), state.simulationSkills, id => {
+  const known = state.profile.skills.map(id => `<span class="skill-button locked">${SKILLS[id]} <small>✓</small></span>`).join("");
+  const available = SKILLS.map((skill, id) => ({ skill, id })).filter(item => !state.profile.skills.includes(item.id));
+  $("#simulationSkills").innerHTML = `
+    <div class="skill-group">
+      <p class="skill-group-label"><span>Already in your profile</span><small>These do not need to be simulated</small></p>
+      <div class="skill-cloud">${known || `<span class="chip">No skills saved yet</span>`}</div>
+    </div>
+    <div class="skill-group">
+      <p class="skill-group-label"><span>Skills you can simulate</span><small>Pick one or more</small></p>
+      <div class="skill-cloud">${available.map(({ skill, id }) => `<button class="skill-button ${state.simulationSkills.includes(id) ? "selected" : ""}" data-sim-skill="${id}">${skill}</button>`).join("")}</div>
+    </div>
+  `;
+  $$('[data-sim-skill]').forEach(button => button.addEventListener("click", () => {
+    const id = Number(button.dataset.simSkill);
     const index = state.simulationSkills.indexOf(id);
     if (index >= 0) state.simulationSkills.splice(index, 1);
     else state.simulationSkills.push(id);
     renderSimulationSkills();
-  }, state.profile.skills);
+  }));
 }
 
 async function runSimulation() {
@@ -319,8 +348,10 @@ function initialise() {
     const open = $("header nav").classList.toggle("open");
     $("#menuButton").setAttribute("aria-expanded", String(open));
   });
-  $("#recommendButton").addEventListener("click", () => { syncFilters(); loadRecommendations(); });
-  ["roleFilter", "cityFilter", "modeFilter", "sortFilter", "fresherFilter"].forEach(id => $("#" + id).addEventListener("change", () => { syncFilters(); loadRecommendations(); }));
+  $("#recommendButton").addEventListener("click", () => { syncFilters(); loadRecommendations({ scroll: true }); });
+  ["roleFilter", "cityFilter", "modeFilter", "sortFilter", "fresherFilter"].forEach(id => $("#" + id).addEventListener("change", () => {
+    $("#recommendButton").textContent = "Apply these filters";
+  }));
   $("#runSimulation").addEventListener("click", runSimulation);
   $("#clearSimulation").addEventListener("click", () => { state.simulationSkills = []; renderSimulationSkills(); });
   $("#saveProfile").addEventListener("click", () => { persist(); toast("Profile saved in this browser"); loadRecommendations(); });
@@ -328,8 +359,8 @@ function initialise() {
   renderSimulationSkills();
   renderProfile();
   renderTracker();
-  loadRecommendations();
-  getSnapshot();
+  showInstantRecommendations();
+  loadRecommendations({ silent: true });
 }
 
 initialise();
