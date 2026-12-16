@@ -6,6 +6,7 @@ const STAGES = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
 const SAMPLE_SKILLS = [0, 1, 2, 3, 4, 5];
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
+let filterTimer;
 
 const saved = (() => {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
@@ -77,11 +78,11 @@ async function getSnapshot() {
   return state.snapshot;
 }
 
-async function loadRecommendations({ scroll = false, silent = false } = {}) {
+async function loadRecommendations({ silent = false } = {}) {
   const revision = ++state.revision;
   if (!silent) {
-    $("#recommendButton").disabled = true;
-    $("#recommendButton").textContent = "Updating recommendations…";
+    $("#filterStatus").textContent = "Updating recommendations…";
+    $("#filterStatus").classList.add("loading");
   }
   let companies;
   try {
@@ -101,13 +102,17 @@ async function loadRecommendations({ scroll = false, silent = false } = {}) {
   if (!companies.some(c => c.id === state.selectedCompanyId)) state.selectedCompanyId = companies[0]?.id || null;
   renderRecommendations();
   if (!silent) {
-    $("#recommendButton").disabled = false;
-    $("#recommendButton").textContent = "Show where to apply first";
+    $("#filterStatus").textContent = "Recommendations updated";
+    $("#filterStatus").classList.remove("loading");
   }
-  if (scroll) {
-    $("#resultsTitle").scrollIntoView({ behavior: "smooth", block: "start" });
-    toast("Recommendations updated");
-  }
+}
+
+function queueRecommendationUpdate() {
+  syncFilters();
+  clearTimeout(filterTimer);
+  $("#filterStatus").textContent = "Updating recommendations…";
+  $("#filterStatus").classList.add("loading");
+  filterTimer = setTimeout(() => loadRecommendations(), 180);
 }
 
 function showInstantRecommendations() {
@@ -348,10 +353,7 @@ function initialise() {
     const open = $("header nav").classList.toggle("open");
     $("#menuButton").setAttribute("aria-expanded", String(open));
   });
-  $("#recommendButton").addEventListener("click", () => { syncFilters(); loadRecommendations({ scroll: true }); });
-  ["roleFilter", "cityFilter", "modeFilter", "sortFilter", "fresherFilter"].forEach(id => $("#" + id).addEventListener("change", () => {
-    $("#recommendButton").textContent = "Apply these filters";
-  }));
+  ["roleFilter", "cityFilter", "modeFilter", "sortFilter", "fresherFilter"].forEach(id => $("#" + id).addEventListener("change", queueRecommendationUpdate));
   $("#runSimulation").addEventListener("click", runSimulation);
   $("#clearSimulation").addEventListener("click", () => { state.simulationSkills = []; renderSimulationSkills(); });
   $("#saveProfile").addEventListener("click", () => { persist(); toast("Profile saved in this browser"); loadRecommendations(); });
