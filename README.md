@@ -8,6 +8,8 @@ Everything in the demo is simulated. It does not connect to InternDoor or scrape
 
 ## Run
 
+Live Demo Link : hiring-pulse.onrender.com
+
 Node 24 is recommended because the project uses the built-in `node:sqlite` module.
 
 ```bash
